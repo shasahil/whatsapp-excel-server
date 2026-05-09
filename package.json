@@ -1,0 +1,20 @@
+{
+  "name": "whatsapp-excel-sync",
+  "version": "1.0.0",
+  "description": "Real-time WhatsApp Business messages sync to Excel",
+  "main": "whatsapp-excel-server.js",
+  "scripts": {
+    "start": "node whatsapp-excel-server.js",
+    "dev": "nodemon whatsapp-excel-server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "axios": "^1.4.0",
+    "cors": "^2.8.5",
+    "exceljs": "^4.3.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

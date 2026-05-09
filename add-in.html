@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>WhatsApp Excel Sync</title>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #075E54 0%, #128C7E 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #075E54 0%, #128C7E 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #075E54;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #075E54;
+            box-shadow: 0 0 0 3px rgba(7, 94, 84, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #075E54;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #054a42;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(7, 94, 84, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .status-box {
+            background: #f0f9f8;
+            border-left: 4px solid #075E54;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .status-box.success {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+            display: block;
+        }
+
+        .status-box.error {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+            display: block;
+        }
+
+        .status-box.loading {
+            background: #d1ecf1;
+            border-color: #17a2b8;
+            color: #0c5460;
+            display: block;
+        }
+
+        .conversation-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .conversation-item {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .conversation-item:hover {
+            background: #f5f5f5;
+        }
+
+        .conversation-item.active {
+            background: #e8f5f3;
+            border-left: 3px solid #075E54;
+        }
+
+        .conversation-name {
+            font-weight: 500;
+            font-size: 13px;
+            color: #075E54;
+        }
+
+        .conversation-meta {
+            font-size: 11px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #075E54;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+            padding: 8px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #eee;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 WhatsApp Sync</h1>
+            <p>Real-time message sync to Excel</p>
+        </div>
+
+        <div class="content">
+            <!-- Status Messages -->
+            <div id="statusBox" class="status-box"></div>
+
+            <!-- Configuration Section -->
+            <div class="section">
+                <div class="section-title">🔧 Configuration</div>
+                
+                <div class="form-group">
+                    <label>Access Token</label>
+                    <input type="password" id="accessToken" placeholder="Paste your WhatsApp API token">
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number ID</label>
+                    <input type="text" id="phoneNumberId" placeholder="Your WhatsApp Phone Number ID">
+                </div>
+
+                <button class="btn-secondary" onclick="saveConfig()">Save Configuration</button>
+                <p class="info-text">ℹ️ Get these from your Meta Business Platform dashboard</p>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Conversations Section -->
+            <div class="section">
+                <div class="section-title">💬 Select Conversation</div>
+                
+                <div id="conversationList" class="conversation-list">
+                    <div style="padding: 20px; text-align: center; color: #999;">
+                        <div class="loading-spinner"></div> Loading conversations...
+                    </div>
+                </div>
+                <p class="info-text">Click to select a conversation to sync</p>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Sync Options -->
+            <div class="section">
+                <div class="section-title">⚙️ Sync Options</div>
+
+                <div class="form-group">
+                    <label>Sync Mode</label>
+                    <select id="syncMode">
+                        <option value="manual">Manual (Click to import)</option>
+                        <option value="auto">Auto (Every 5 minutes)</option>
+                        <option value="realtime">Real-time (Webhook)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Include Fields</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <label style="display: flex; align-items: center; font-weight: normal;">
+                            <input type="checkbox" checked> Timestamp
+                        </label>
+                        <label style="display: flex; align-items: center; font-weight: normal;">
+                            <input type="checkbox" checked> From
+                        </label>
+                        <label style="display: flex; align-items: center; font-weight: normal;">
+                            <input type="checkbox" checked> Message
+                        </label>
+                        <label style="display: flex; align-items: center; font-weight: normal;">
+                            <input type="checkbox" checked> Status
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Action Buttons -->
+            <div class="section">
+                <div class="button-group">
+                    <button class="btn-primary" onclick="syncToExcel()">
+                        📥 Import to Excel
+                    </button>
+                    <button class="btn-secondary" onclick="loadConversations()">
+                        🔄 Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedConversation = null;
+        let config = {};
+
+        // Initialize on page load
+        Office.onReady(() => {
+            console.log('✓ Excel add-in loaded');
+            loadConfig();
+            loadConversations();
+        });
+
+        function saveConfig() {
+            config = {
+                accessToken: document.getElementById('accessToken').value,
+                phoneNumberId: document.getElementById('phoneNumberId').value
+            };
+            localStorage.setItem('whatsappConfig', JSON.stringify(config));
+            showStatus('✓ Configuration saved!', 'success');
+        }
+
+        function loadConfig() {
+            const saved = localStorage.getItem('whatsappConfig');
+            if (saved) {
+                config = JSON.parse(saved);
+                document.getElementById('accessToken').value = config.accessToken || '';
+                document.getElementById('phoneNumberId').value = config.phoneNumberId || '';
+            }
+        }
+
+        function loadConversations() {
+            showStatus('Loading conversations...', 'loading');
+            
+            // Mock data - replace with actual API call
+            setTimeout(() => {
+                const conversations = [
+                    { id: 'conv-1', name: 'Customer Support', lastMessage: 'Thanks for the help!', timestamp: '2 mins ago' },
+                    { id: 'conv-2', name: 'Sales Team', lastMessage: 'Check the new quote', timestamp: '1 hour ago' },
+                    { id: 'conv-3', name: 'John Doe', lastMessage: 'See you tomorrow', timestamp: '3 hours ago' }
+                ];
+
+                const listHtml = conversations.map(c => `
+                    <div class="conversation-item" onclick="selectConversation('${c.id}', '${c.name}')">
+                        <div class="conversation-name">${c.name}</div>
+                        <div class="conversation-meta">${c.lastMessage} • ${c.timestamp}</div>
+                    </div>
+                `).join('');
+
+                document.getElementById('conversationList').innerHTML = listHtml;
+                showStatus('✓ Conversations loaded', 'success');
+            }, 800);
+        }
+
+        function selectConversation(id, name) {
+            selectedConversation = { id, name };
+            
+            // Highlight selected
+            document.querySelectorAll('.conversation-item').forEach(el => {
+                el.classList.remove('active');
+            });
+            event.target.closest('.conversation-item').classList.add('active');
+            
+            showStatus(`Selected: ${name}`, 'success');
+        }
+
+        function syncToExcel() {
+            if (!selectedConversation) {
+                showStatus('⚠️ Please select a conversation first', 'error');
+                return;
+            }
+
+            showStatus('Syncing messages to Excel...', 'loading');
+            
+            // Mock sync - replace with actual API call
+            setTimeout(() => {
+                Excel.run(async (context) => {
+                    try {
+                        const sheet = context.workbook.worksheets.getActiveWorksheet();
+                        
+                        // Add header
+                        const headerRow = sheet.getRange('A1:E1');
+                        headerRow.values = [['Timestamp', 'From', 'Message', 'Status', 'Read']];
+                        headerRow.format.font.bold = true;
+                        headerRow.format.fill.color = '#075E54';
+                        headerRow.format.font.color = 'white';
+
+                        // Add sample data
+                        const data = [
+                            ['2024-01-15 14:32', 'John Doe', 'Hi, how are you?', 'Delivered', 'Yes'],
+                            ['2024-01-15 14:35', 'You', 'I\'m good! How about you?', 'Sent', 'N/A'],
+                            ['2024-01-15 14:40', 'John Doe', 'Great! Let\'s meet tomorrow', 'Delivered', 'Yes']
+                        ];
+
+                        for (let i = 0; i < data.length; i++) {
+                            sheet.getRange(`A${i+2}:E${i+2}`).values = [data[i]];
+                        }
+
+                        sheet.columns = [
+                            { width: 18 },
+                            { width: 15 },
+                            { width: 35 },
+                            { width: 12 },
+                            { width: 8 }
+                        ];
+
+                        await context.sync();
+                        showStatus(`✓ Synced ${data.length} messages from "${selectedConversation.name}"`, 'success');
+                    } catch (error) {
+                        showStatus(`✗ Error: ${error.message}`, 'error');
+                    }
+                });
+            }, 1000);
+        }
+
+        function showStatus(message, type) {
+            const box = document.getElementById('statusBox');
+            box.textContent = message;
+            box.className = `status-box ${type}`;
+            
+            if (type !== 'loading') {
+                setTimeout(() => {
+                    box.className = 'status-box';
+                }, 4000);
+            }
+        }
+    </script>
+</body>
+</html>
